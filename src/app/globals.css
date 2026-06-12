@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
+/* ─── tttamoom design tokens ─────────────────────────────────────────
+   Drenched yellow pop-toy aesthetic. The surface IS the brand yellow.
+   Red is the voice. Ink is warm, never pure black. */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --yellow: oklch(0.88 0.165 95);
+  --yellow-deep: oklch(0.82 0.17 88);
+  --red: oklch(0.55 0.21 29);
+  --red-bright: oklch(0.62 0.23 29);
+  --ink: oklch(0.24 0.02 75);
+  --paper: oklch(0.97 0.015 95);
+  --paper-warm: oklch(0.94 0.03 95);
+  --blue: oklch(0.52 0.16 255);
+  --green: oklch(0.62 0.16 150);
+
+  --shadow-pop: 0.4rem 0.4rem 0 var(--ink);
+  --shadow-pop-sm: 0.22rem 0.22rem 0 var(--ink);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-yellow: var(--yellow);
+  --color-yellow-deep: var(--yellow-deep);
+  --color-red: var(--red);
+  --color-red-bright: var(--red-bright);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-paper-warm: var(--paper-warm);
+  --color-brick-blue: var(--blue);
+  --color-brick-green: var(--green);
+
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-schibsted);
+  --font-fa: var(--font-lalezar);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scrollbar-color: var(--ink) var(--yellow);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-schibsted), sans-serif;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--yellow);
+}
+
+/* ─── lego baseplate stud texture ─── */
+.studs {
+  background-image: radial-gradient(
+    circle at 0.9rem 0.9rem,
+    oklch(0.24 0.02 75 / 0.07) 0.45rem,
+    transparent 0.48rem
+  );
+  background-size: 1.8rem 1.8rem;
+}
+
+.studs-light {
+  background-image: radial-gradient(
+    circle at 0.9rem 0.9rem,
+    oklch(1 0 0 / 0.12) 0.45rem,
+    transparent 0.48rem
+  );
+  background-size: 1.8rem 1.8rem;
+}
+
+/* ─── pop shadow utilities ─── */
+.pop-shadow { box-shadow: var(--shadow-pop); }
+.pop-shadow-sm { box-shadow: var(--shadow-pop-sm); }
+
+/* ─── brick button: a 2x4 lego brick you can press ─── */
+.brick-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.5rem;
+  padding: 1.1rem 2rem 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: var(--shadow-pop);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.brick-btn::before {
+  /* studs on top of the brick */
+  content: "";
+  position: absolute;
+  top: -0.05rem;
+  left: 0.9rem;
+  right: 0.9rem;
+  height: 0.45rem;
+  background-image: radial-gradient(
+    circle at 0.35rem 100%,
+    currentColor 0.32rem,
+    transparent 0.34rem
+  );
+  background-size: 1.4rem 0.45rem;
+  background-repeat: repeat-x;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.brick-btn:hover {
+  transform: translate(0.15rem, 0.15rem);
+  box-shadow: 0.25rem 0.25rem 0 var(--ink);
+}
+.brick-btn:active {
+  transform: translate(0.4rem, 0.4rem);
+  box-shadow: 0 0 0 var(--ink);
+}
+.brick-btn:focus-visible {
+  outline: 3px dashed var(--red);
+  outline-offset: 4px;
+}
+
+/* ─── marquee ─── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-track-fast { animation-duration: 18s; }
+
+/* ─── frame card hover wobble ─── */
+.frame-card {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.frame-card:hover {
+  transform: rotate(0deg) scale(1.03) !important;
+}
+
+/* ─── wiggle for floating bricks ─── */
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-0.7rem) rotate(var(--rot, 0deg)); }
+}
+.bob { animation: bob 5s ease-in-out infinite; }
+
+/* ─── reduced motion: kill it all ─── */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation-play-state: paused; }
+  .bob { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
